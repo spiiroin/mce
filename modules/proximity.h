@@ -2,8 +2,9 @@
  * @file proximity.h
  * Headers for the proximity sensor module
  * <p>
- * Copyright © 2010-2011 Nokia Corporation and/or its subsidiary(-ies).
- * Copyright (C) 2013-2019 Jolla Ltd.
+ * Copyright (c) 2010 - 2011 Nokia Corporation and/or its subsidiary(-ies).
+ * Copyright (c) 2013 - 2019 Jolla Ltd.
+ * Copyright (c) 2026 Jolla Mobile Ltd
  * <p>
  * @author David Weinehall <david.weinehall@nokia.com>
  * @author Tuomo Tanskanen <ext-tuomo.1.tanskanen@nokia.com>
@@ -40,5 +41,9 @@
 /** Whether proximity sensor should be treated as cover closed sensor */
 # define MCE_SETTING_PROXIMITY_PS_ACTS_AS_LID   MCE_SETTING_PROXIMITY_PATH "/ps_acts_as_lid"
 # define MCE_DEFAULT_PROXIMITY_PS_ACTS_AS_LID   false
+
+/** How long to wait for proximity sensor to stabilize after enabling */
+# define MCE_SETTING_PROXIMITY_PS_ENABLE_DELAY  MCE_SETTING_PROXIMITY_PATH "/ps_enable_delay"
+# define MCE_DEFAULT_PROXIMITY_PS_ENABLE_DELAY  500 // [ms]
 
 #endif /* PROXIMITY_H_ */

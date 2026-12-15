@@ -2,8 +2,9 @@
  * @file proximity.c
  * Proximity sensor module
  * <p>
- * Copyright © 2010-2011 Nokia Corporation and/or its subsidiary(-ies).
- * Copyright (C) 2012-2019 Jolla Ltd.
+ * Copyright (c) 2010 - 2011 Nokia Corporation and/or its subsidiary(-ies).
+ * Copyright (c) 2012 - 2019 Jolla Ltd.
+ * Copyright (c) 2026 Jolla Mobile Ltd
  * <p>
  * @author David Weinehall <david.weinehall@nokia.com>
  * @author Tuomo Tanskanen <ext-tuomo.1.tanskanen@nokia.com>
@@ -117,7 +118,8 @@ static gint  mp_monitor_linger_end_ms = 5000;
 static guint mp_monitor_linger_end_id = 0;
 
 /** Time reserved for sensor power up to reach stable state [ms] */
-static gint mp_monitor_enable_delay_ms = 500;
+static gint  mp_monitor_enable_delay_ms = MCE_DEFAULT_PROXIMITY_PS_ENABLE_DELAY;
+static guint mp_monitor_enable_delay_conf_id = 0;
 
 /** Timer id for ending sensor power up delay */
 static guint mp_monitor_enable_delay_id = 0;
@@ -266,11 +268,13 @@ mp_monitor_set_enabled(bool enable)
 
     if( (mp_monitor_enabled = enable) ) {
         mce_log(LL_DEBUG, "PS monitoring: start sensor power up");
+
+        /* Sanitize setting value */
+        guint delay_ms = mp_monitor_enable_delay_ms < 0 ? 0 : mp_monitor_enable_delay_ms;
+
         /* Start sensor power up hold-out timer */
         mp_monitor_enable_delay_id =
-            mce_wakelocked_timeout_add(mp_monitor_enable_delay_ms,
-                                       mp_monitor_enable_delay_cb,
-                                       0);
+            mce_wakelocked_timeout_add(delay_ms, mp_monitor_enable_delay_cb, NULL);
         /* Install input processing hooks, update current state */
         mce_sensorfw_ps_set_notify(mp_monitor_update_state);
         mce_sensorfw_ps_enable();
@@ -460,6 +464,10 @@ mp_setting_cb(GConfClient *const gcc, const guint id,
             }
         }
     }
+    else if( id == mp_monitor_enable_delay_conf_id ) {
+        /* Takes effect on the next timer start */
+        mp_monitor_enable_delay_ms = gconf_value_get_int(gcv);
+    }
     else {
         mce_log(LL_WARN, "Spurious GConf value received; confused!");
     }
@@ -492,6 +500,12 @@ mp_setting_init(void)
                            MCE_DEFAULT_PROXIMITY_PS_ACTS_AS_LID,
                            mp_setting_cb,
                            &setting_ps_acts_as_lid_conf_id);
+
+    mce_setting_track_int(MCE_SETTING_PROXIMITY_PS_ENABLE_DELAY,
+                          &mp_monitor_enable_delay_ms,
+                          MCE_DEFAULT_PROXIMITY_PS_ENABLE_DELAY,
+                          mp_setting_cb,
+                          &mp_monitor_enable_delay_conf_id);
 }
 
 /** Stop tracking dynamic settings
@@ -507,6 +521,9 @@ mp_setting_quit(void)
 
     mce_setting_notifier_remove(setting_ps_acts_as_lid_conf_id),
         setting_ps_acts_as_lid_conf_id = 0;
+
+    mce_setting_notifier_remove(mp_monitor_enable_delay_conf_id),
+        mp_monitor_enable_delay_conf_id = 0;
 }
 
 /* ========================================================================= *

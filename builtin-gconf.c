@@ -1734,6 +1734,11 @@ static const setting_t gconf_defaults[] =
     .def  = G_STRINGIFY(MCE_DEFAULT_PROXIMITY_PS_ACTS_AS_LID),
   },
   {
+    .key  = MCE_SETTING_PROXIMITY_PS_ENABLE_DELAY,
+    .type = "i",
+    .def  = G_STRINGIFY(MCE_DEFAULT_PROXIMITY_PS_ENABLE_DELAY),
+  },
+  {
     .key  = MCE_SETTING_DOUBLETAP_MODE,
     .type = "i",
     .def  = G_STRINGIFY(MCE_DEFAULT_DOUBLETAP_MODE),

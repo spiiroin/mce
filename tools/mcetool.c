@@ -265,6 +265,8 @@ static bool          xmce_set_ps_blocks_touch                          (const ch
 static void          xmce_get_ps_blocks_touch                          (void);
 static bool          xmce_set_ps_acts_as_lid                           (const char *args);
 static void          xmce_get_ps_acts_as_lid                           (void);
+static bool          xmce_set_ps_enable_delay                          (const char *args);
+static void          xmce_get_ps_enable_delay                          (void);
 static bool          xmce_set_ps_uncover_delay_sub                     (const char *key, const char *args);
 static void          xmce_get_ps_uncover_delay_sub                     (const char *tag, const char *key);
 static bool          xmce_set_default_ps_uncover_delay                 (const char *args);
@@ -4842,6 +4844,40 @@ static void xmce_get_ps_acts_as_lid(void)
         printf("%-"PAD1"s %s\n", "PS acts as LID sensor:", txt);
 }
 
+/** Set ps enable delay
+ *
+ * @param args string suitable for interpreting as integer
+ */
+static bool xmce_set_ps_enable_delay(const char *args)
+{
+        const char *key = MCE_SETTING_PROXIMITY_PS_ENABLE_DELAY;
+        if( mcetool_handle_common_args(key, args) )
+                return true;
+
+        int val = xmce_parse_integer(args);
+
+        if( val < 0 ) {
+                errorf("%d: invalid ms delay value\n", val);
+                exit(EXIT_FAILURE);
+        }
+
+        return xmce_setting_set_int(key, val);
+}
+
+/** Show current ps enable delay
+ */
+static void xmce_get_ps_enable_delay(void)
+{
+        const char *key     = MCE_SETTING_PROXIMITY_PS_ENABLE_DELAY;
+        gint        val     = 0;
+        char        txt[32] = "unknown";
+
+        if( xmce_setting_get_int(key, &val) )
+                snprintf(txt, sizeof txt, "%d", (int)val);
+
+        printf("%-"PAD1"s %s (ms)\n", "PS enable delay:", txt);
+}
+
 /* ------------------------------------------------------------------------- *
  * ps uncover delay
  * ------------------------------------------------------------------------- */
@@ -7427,6 +7463,7 @@ static bool xmce_get_status(const char *args)
         xmce_get_ps_uncover_delay();
         xmce_get_ps_blocks_touch();
         xmce_get_ps_acts_as_lid();
+        xmce_get_ps_enable_delay();
         xmce_get_lid_sensor_mode();
         xmce_get_lid_sensor_feedback();
         xmce_get_filter_lid_with_als();
@@ -8381,6 +8418,14 @@ static const mce_opt_t options[] =
                 .values      = "enabled|disabled",
                         "make ps act as lid sensor; valid modes are:\n"
                         "'enabled' and 'disabled'\n"
+        },
+        {
+                .name        = "set-ps-enable-delay",
+                .with_arg    = xmce_set_ps_enable_delay,
+                .values      = "ms",
+                        "set the ps enable delay in milliseconds\n"
+                        "\n"
+                        "how long to wait for the sensor to stabilize after enabling\n"
         },
         {
                 .name        = "set-lid-sensor-mode",
